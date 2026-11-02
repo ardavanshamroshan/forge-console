@@ -1,0 +1,6 @@
+from fastapi import APIRouter
+
+from modules.{{ module }}.controllers import router as {{ module }}_controller
+
+router = APIRouter(prefix="/{{ module }}")
+router.include_router({{ module }}_controller)
