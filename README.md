@@ -95,6 +95,27 @@ export FORGE_APP_ROOT=/path/to/app
 
 Expected layout under the app root: `modules/`, `modules/_registry.json`, `alembic.ini`, `database/migrations`, `app/`.
 
+### Migrations (shared + per module)
+
+```bash
+# shared → database/migrations/versions
+uv run console make:migration "add audit columns"
+
+# module → modules/<name>/migrations/versions
+uv run console make:migration access "create roles permissions pivot"
+uv run console make:migration users add profiles table --empty
+```
+
+App `database/migrations/env.py` must register all version paths so `migrate` sees module revisions:
+
+```python
+from forge_console.migration_paths import apply_version_locations
+
+apply_version_locations(config)
+```
+
+`module:make` scaffolds `migrations/versions/` empty. One Alembic chain; files may live under modules.
+
 ## Package layout
 
 ```text

@@ -42,6 +42,7 @@ def create_module(raw_name: str) -> Path:
         root / "listeners" / "__init__.py": stubs_engine.render("empty_init.py.stub"),
         root / "seeders" / "__init__.py": stubs_engine.render("empty_init.py.stub"),
         root / "dependencies" / "__init__.py": stubs_engine.render("empty_init.py.stub"),
+        root / "migrations" / "versions" / ".gitkeep": "",
     }
     for path, content in files.items():
         stubs_engine.write(path, content)

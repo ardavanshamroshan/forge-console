@@ -216,10 +216,17 @@ COMMANDS: dict[str, dict] = {
     },
     "make:migration": {
         "group": "make",
-        "summary": "Create an Alembic migration revision",
-        "usage": "console make:migration [MESSAGE] [--empty]",
-        "args": [("MESSAGE", "Migration message")],
-        "examples": ["console make:migration add courses table"],
+        "summary": "Create Alembic revision (shared or module versions path)",
+        "usage": "console make:migration [MODULE] [MESSAGE] [--empty]",
+        "args": [
+            ("MODULE", "Optional module; omit for database/migrations"),
+            ("MESSAGE", "Migration message"),
+        ],
+        "examples": [
+            "console make:migration add courses table",
+            'console make:migration access "create roles permissions pivot"',
+            "console make:migration users add profiles table --empty",
+        ],
     },
     "migrate": {
         "group": "migrate",

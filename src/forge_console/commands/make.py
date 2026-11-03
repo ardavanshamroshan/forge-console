@@ -5,7 +5,9 @@ from rich.console import Console
 
 from forge_console import alembic_runner
 from forge_console.generators import artifact
+from forge_console.migration_paths import ensure_versions_dir
 from forge_console.naming import module_name
+from forge_console.paths import detect_root
 from forge_console.prompts import ask, ask_module, is_known_module
 
 rich = Console()
@@ -173,11 +175,24 @@ def register(cli: typer.Typer) -> None:
 
     @cli.command("make:migration")
     def make_migration_cmd(
+        module: str | None = typer.Argument(
+            None,
+            help="Module name, or migration message for shared database/migrations",
+        ),
         message: str | None = typer.Argument(None),
         empty: bool = typer.Option(False, "--empty", help="Create empty revision"),
     ) -> None:
-        message = ask("Migration message", message)
-        args = ["revision", "-m", message]
+        """Create Alembic revision; module → modules/<m>/migrations/versions."""
+        selected, msg = _module_and_name(module, message, name_prompt="Migration message")
+        version_path = ensure_versions_dir(selected)
+        try:
+            rel = version_path.relative_to(detect_root())
+        except ValueError:
+            rel = version_path
+        rich.print(f"[dim]version path:[/dim] {rel}")
+        args = ["revision", "-m", msg]
         if not empty:
             args.append("--autogenerate")
-        raise typer.Exit(code=alembic_runner.run_alembic(*args))
+        raise typer.Exit(
+            code=alembic_runner.run_alembic(*args, version_path=version_path)
+        )
