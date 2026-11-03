@@ -1,11 +1,16 @@
 """Listener: {{ class_name }}.
 
-Register in listeners/__init__.py:
+Wire in modules…/app/listeners/__init__.py (create that file if missing):
+
+    from app.events.domain.some_event import SomeEvent
+    from modules…app.listeners.{{ snake }}_listener import {{ class_name }}
 
     def register(bus: EventBus) -> None:
-        bus.listen(SomeEvent, handle)
+        listener = {{ class_name }}()
+        bus.listen(SomeEvent, listener.handle)
 """
 
 
-async def handle_{{ snake }}(event) -> None:  # noqa: ANN001
-    raise NotImplementedError("Implement listener for {{ class_name }}")
+class {{ class_name }}:
+    async def handle(self, event) -> None:  # noqa: ANN001
+        raise NotImplementedError("Implement listener for {{ class_name }}")

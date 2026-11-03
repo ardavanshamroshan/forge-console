@@ -6,7 +6,7 @@ import typer
 
 from forge_console import stubs_engine
 from forge_console.module_registry import module_path, register_module
-from forge_console.naming import module_name, pascal
+from forge_console.naming import module_name, pascal, singular
 
 
 def create_module(raw_name: str) -> Path:
@@ -17,32 +17,25 @@ def create_module(raw_name: str) -> Path:
         typer.secho(f"Module already exists: {name}", fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1)
 
-    ctx = {"module": name, "class_name": class_name}
+    resource = singular(name)
+    ctx = {
+        "module": name,
+        "class_name": class_name,
+        "resource": resource,
+    }
 
+    # Only real files — no empty __init__.py package markers (PEP 420).
     files = {
-        root / "__init__.py": stubs_engine.render("module/__init__.py.stub", **ctx),
-        root / "config" / "__init__.py": stubs_engine.render("module/config_init.py.stub", **ctx),
         root / "config" / "settings.py": stubs_engine.render(
             "module/config_settings.py.stub", **ctx
         ),
-        root / "routes" / "__init__.py": stubs_engine.render("module/routes_init.py.stub", **ctx),
         root / "routes" / "api.py": stubs_engine.render("module/routes_api.py.stub", **ctx),
-        root / "controllers" / "__init__.py": stubs_engine.render(
-            "module/controllers_init.py.stub", **ctx
-        ),
-        root / "controllers" / f"{name}_controller.py": stubs_engine.render(
-            "module/controller.py.stub", **ctx
-        ),
-        root / "services" / "__init__.py": stubs_engine.render("empty_init.py.stub"),
-        root / "repositories" / "__init__.py": stubs_engine.render("empty_init.py.stub"),
-        root / "models" / "__init__.py": stubs_engine.render("empty_init.py.stub"),
-        root / "schemas" / "__init__.py": stubs_engine.render("empty_init.py.stub"),
-        root / "policies" / "__init__.py": stubs_engine.render("empty_init.py.stub"),
-        root / "events" / "__init__.py": stubs_engine.render("empty_init.py.stub"),
-        root / "listeners" / "__init__.py": stubs_engine.render("empty_init.py.stub"),
-        root / "seeders" / "__init__.py": stubs_engine.render("empty_init.py.stub"),
-        root / "dependencies" / "__init__.py": stubs_engine.render("empty_init.py.stub"),
-        root / "migrations" / "versions" / ".gitkeep": "",
+        root
+        / "app"
+        / "http"
+        / "controllers"
+        / f"{resource}_controller.py": stubs_engine.render("module/controller.py.stub", **ctx),
+        root / "database" / "migrations" / "versions" / ".gitkeep": "",
     }
     for path, content in files.items():
         stubs_engine.write(path, content)

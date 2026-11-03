@@ -25,16 +25,21 @@ def _seeder_modules(*, module: str | None = None, name: str | None = None) -> li
     """Return import paths for *_seeder.py modules to run."""
     roots: list[tuple[str, Path]] = []
     if module:
-        roots.append((f"modules.{module}.seeders", ROOT / "modules" / module / "seeders"))
+        roots.append(
+            (
+                f"modules.{module}.database.seeders",
+                ROOT / "modules" / module / "database" / "seeders",
+            )
+        )
     else:
         roots.append(("database.seeders", DATABASE_DIR / "seeders"))
         modules_dir = ROOT / "modules"
         if modules_dir.exists():
             for path in sorted(modules_dir.iterdir()):
                 if path.is_dir() and not path.name.startswith(("_", ".")):
-                    seeders = path / "seeders"
+                    seeders = path / "database" / "seeders"
                     if seeders.is_dir():
-                        roots.append((f"modules.{path.name}.seeders", seeders))
+                        roots.append((f"modules.{path.name}.database.seeders", seeders))
 
     wanted = _seeder_key(name) if name else None
     found: list[str] = []
