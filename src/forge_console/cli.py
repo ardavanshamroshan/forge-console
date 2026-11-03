@@ -10,7 +10,7 @@ def create_cli(
     name: str = "console",
     help_text: str = "Project console.",
     asgi_app: str = "public.index:app",
-    mount_hint: str = "via RouteProvider / routes",
+    mount_hint: str = "via RouteServiceProvider / routes",
 ) -> typer.Typer:
     """Build the shared Typer console for a forge app."""
 

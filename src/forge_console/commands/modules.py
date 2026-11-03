@@ -20,7 +20,7 @@ from forge_console.prompts import ask, confirm
 rich = Console()
 
 
-def register(cli: typer.Typer, *, mount_hint: str = "via RouteProvider / routes") -> None:
+def register(cli: typer.Typer, *, mount_hint: str = "via RouteServiceProvider / routes") -> None:
     @cli.command("module:list")
     def module_list() -> None:
         """List modules and enabled status."""

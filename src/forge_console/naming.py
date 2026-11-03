@@ -22,3 +22,21 @@ def module_name(value: str) -> str:
     if not name or not name[0].isalpha():
         raise ValueError("Module name must start with a letter")
     return name
+
+
+def singular(value: str) -> str:
+    """Best-effort singular form for resource file names (users→user, access→access)."""
+    name = snake(value)
+    irregular = {
+        "people": "person",
+        "children": "child",
+        "men": "man",
+        "women": "woman",
+    }
+    if name in irregular:
+        return irregular[name]
+    if name.endswith("ies") and len(name) > 4:
+        return name[:-3] + "y"
+    if name.endswith("s") and not name.endswith(("ss", "us", "is", "os", "ics")):
+        return name[:-1]
+    return name

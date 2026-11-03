@@ -1,2 +1,11 @@
-def register_{{ snake }}() -> None:
-    """Register {{ snake }} provider hooks."""
+from __future__ import annotations
+
+from forge_runtime.provider import Provider
+
+
+class {{ class_name }}(Provider):
+    def register(self) -> None:
+        """Bind services into the container."""
+
+    def boot(self) -> None:
+        """Boot side effects after all providers have registered."""

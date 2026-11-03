@@ -150,16 +150,16 @@ COMMANDS: dict[str, dict] = {
     },
     "make:middleware": {
         "group": "make",
-        "summary": "Create a middleware stub under app/middleware",
+        "summary": "Create a middleware stub under app/http/middlewares",
         "usage": "console make:middleware [NAME]",
         "args": [("NAME", "Middleware name")],
         "examples": ["console make:middleware request_id"],
     },
     "make:provider": {
         "group": "make",
-        "summary": "Create a provider stub under app/providers",
+        "summary": "Create a service provider stub under app/providers",
         "usage": "console make:provider [NAME]",
-        "args": [("NAME", "Provider name")],
+        "args": [("NAME", "Provider name (becomes *ServiceProvider)")],
         "examples": ["console make:provider cache"],
     },
     "make:job": {

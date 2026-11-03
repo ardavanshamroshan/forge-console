@@ -182,7 +182,7 @@ def register(cli: typer.Typer) -> None:
         message: str | None = typer.Argument(None),
         empty: bool = typer.Option(False, "--empty", help="Create empty revision"),
     ) -> None:
-        """Create Alembic revision; module → modules/<m>/migrations/versions."""
+        """Create Alembic revision; module → modules/<m>/database/migrations/versions."""
         selected, msg = _module_and_name(module, message, name_prompt="Migration message")
         version_path = ensure_versions_dir(selected)
         try:

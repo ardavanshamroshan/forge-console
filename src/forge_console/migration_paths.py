@@ -14,7 +14,7 @@ def shared_versions_dir(root: Path | None = None) -> Path:
 
 def module_versions_dir(module: str, root: Path | None = None) -> Path:
     base = root or detect_root()
-    return base / "modules" / module / "migrations" / "versions"
+    return base / "modules" / module / "database" / "migrations" / "versions"
 
 
 def ensure_versions_dir(module: str | None = None, root: Path | None = None) -> Path:
@@ -25,7 +25,7 @@ def ensure_versions_dir(module: str | None = None, root: Path | None = None) -> 
 
 
 def version_location_paths(root: Path | None = None) -> list[Path]:
-    """Shared versions + each ``modules/<name>/migrations/versions`` that exists."""
+    """Shared versions + each ``modules/<name>/database/migrations/versions``."""
     base = root or detect_root()
     shared = shared_versions_dir(base)
     locations: list[Path] = [shared.resolve()]
@@ -37,7 +37,7 @@ def version_location_paths(root: Path | None = None) -> list[Path]:
     for child in sorted(modules_dir.iterdir()):
         if not child.is_dir() or child.name.startswith(("_", ".")):
             continue
-        versions = child / "migrations" / "versions"
+        versions = child / "database" / "migrations" / "versions"
         if versions.is_dir():
             locations.append(versions.resolve())
     return locations

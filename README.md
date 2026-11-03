@@ -52,7 +52,7 @@ cli = create_cli(
     name="console",
     help_text="My app console.",
     asgi_app="public.index:app",
-    mount_hint="via RouteProvider / routes",
+    mount_hint="via RouteServiceProvider / routes",
 )
 
 def main() -> None:
@@ -83,7 +83,7 @@ uv run console route:list
 | `name` | `console` | Typer app name |
 | `help_text` | `Project console.` | Root help / help title |
 | `asgi_app` | `public.index:app` | Import target for `route:list` |
-| `mount_hint` | `via RouteProvider / routes` | Hint text in module help |
+| `mount_hint` | `via RouteServiceProvider / routes` | Hint text in module help |
 
 ### App root
 
@@ -95,13 +95,34 @@ export FORGE_APP_ROOT=/path/to/app
 
 Expected layout under the app root: `modules/`, `modules/_registry.json`, `alembic.ini`, `database/migrations`, `app/`.
 
+### Module + app layout
+
+`module:make` and `make:*` use nested packages:
+
+```text
+modules/<feature>/
+  config/  routes/
+  database/        # migrations/ seeders/ factories/
+  app/
+    providers/
+    http/          # controllers, middlewares, schemas, dependencies
+    models/ repositories/ services/ policies/
+    events/ listeners/
+
+app/http/          # shared root HTTP boundary (same folders)
+app/providers/
+database/          # shared connection + migrations/ seeders/ factories/
+```
+
+Domain code stays outside `http`. FastAPI `Depends` helpers may live under `http/dependencies`.
+
 ### Migrations (shared + per module)
 
 ```bash
 # shared → database/migrations/versions
 uv run console make:migration "add audit columns"
 
-# module → modules/<name>/migrations/versions
+# module → modules/<name>/database/migrations/versions
 uv run console make:migration access "create roles permissions pivot"
 uv run console make:migration users add profiles table --empty
 ```
@@ -114,7 +135,7 @@ from forge_console.migration_paths import apply_version_locations
 apply_version_locations(config)
 ```
 
-`module:make` scaffolds `migrations/versions/` empty. One Alembic chain; files may live under modules.
+`module:make` scaffolds `database/migrations/versions/` empty. One Alembic chain; files may live under modules.
 
 ## Package layout
 
@@ -146,7 +167,6 @@ forge_console/
 
 ```bash
 uv sync --extra dev
-uv run pytest
 uv run ruff check src tests
 uv run forge-console --help   # package script (same CLI)
 ```
