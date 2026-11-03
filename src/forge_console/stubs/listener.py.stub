@@ -1,6 +1,11 @@
-# Listener stub: {{ class_name }}
-# Wire to domain events bus when ready.
+"""Listener: {{ class_name }}.
+
+Register in listeners/__init__.py:
+
+    def register(bus: EventBus) -> None:
+        bus.listen(SomeEvent, handle)
+"""
 
 
-async def handle_{{ snake }}(payload: dict) -> None:
-    raise NotImplementedError("Event bus not configured")
+async def handle_{{ snake }}(event) -> None:  # noqa: ANN001
+    raise NotImplementedError("Implement listener for {{ class_name }}")

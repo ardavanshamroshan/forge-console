@@ -18,6 +18,30 @@ def _ensure_module(module: str) -> Path:
     return path
 
 
+def _package_root(module: str | None, folder: str) -> tuple[Path, str]:
+    """Return (directory, python package) for module or shared root."""
+    if module:
+        root = _ensure_module(module)
+        directory = root / folder
+        package = f"modules.{module}.{folder}"
+        return directory, package
+
+    if folder == "seeders":
+        return DATABASE_DIR / "seeders", "database.seeders"
+    if folder == "factories":
+        return DATABASE_DIR / "factories", "database.factories"
+
+    directory = ROOT / "app" / folder
+    return directory, f"app.{folder}"
+
+
+def _ensure_package_dir(directory: Path) -> None:
+    directory.mkdir(parents=True, exist_ok=True)
+    init = directory / "__init__.py"
+    if not init.exists():
+        stubs_engine.write(init, stubs_engine.render("empty_init.py.stub"))
+
+
 def _append_export(init_file: Path, symbol: str, import_line: str) -> None:
     init_file.parent.mkdir(parents=True, exist_ok=True)
     if not init_file.exists():
@@ -35,50 +59,59 @@ def _append_export(init_file: Path, symbol: str, import_line: str) -> None:
     init_file.write_text(text, encoding="utf-8")
 
 
-def make_controller(module: str, name: str) -> Path:
-    root = _ensure_module(module)
+def make_controller(module: str | None, name: str) -> Path:
+    directory, _package = _package_root(module, "controllers")
+    _ensure_package_dir(directory)
     snake_name = snake(name)
-    path = root / "controllers" / f"{snake_name}_controller.py"
-    content = stubs_engine.render("controller.py.stub", tag=module, snake=snake_name)
+    path = directory / f"{snake_name}_controller.py"
+    tag = module or "app"
+    content = stubs_engine.render("controller.py.stub", tag=tag, snake=snake_name)
     if not stubs_engine.write(path, content):
         typer.secho(f"Already exists: {path}", fg=typer.colors.YELLOW)
         return path
     return path
 
 
-def make_model(module: str, name: str) -> Path:
-    root = _ensure_module(module)
+def make_model(module: str | None, name: str) -> Path:
+    directory, package = _package_root(module, "models")
+    _ensure_package_dir(directory)
     snake_name = snake(name)
     class_name = pascal(name)
-    path = root / "models" / f"{snake_name}.py"
-    content = stubs_engine.render(
-        "model.py.stub",
-        class_name=class_name,
-        table=(
+    if module:
+        table = (
             f"{module}_{snake_name}s"
             if not snake_name.endswith("s")
             else f"{module}_{snake_name}"
-        ),
+        )
+    else:
+        table = snake_name if snake_name.endswith("s") else f"{snake_name}s"
+    path = directory / f"{snake_name}.py"
+    content = stubs_engine.render(
+        "model.py.stub",
+        class_name=class_name,
+        table=table,
     )
     if not stubs_engine.write(path, content):
         typer.secho(f"Already exists: {path}", fg=typer.colors.YELLOW)
         return path
     _append_export(
-        root / "models" / "__init__.py",
+        directory / "__init__.py",
         class_name,
-        f"from modules.{module}.models.{snake_name} import {class_name}",
+        f"from {package}.{snake_name} import {class_name}",
     )
     return path
 
 
-def make_repository(module: str, name: str) -> Path:
-    root = _ensure_module(module)
+def make_repository(module: str | None, name: str) -> Path:
+    directory, package = _package_root(module, "repositories")
+    models_package = f"modules.{module}.models" if module else "app.models"
+    _ensure_package_dir(directory)
     snake_name = snake(name)
     class_name = pascal(name)
-    path = root / "repositories" / f"{snake_name}_repository.py"
+    path = directory / f"{snake_name}_repository.py"
     content = stubs_engine.render(
         "repository.py.stub",
-        module=module,
+        models_package=models_package,
         class_name=class_name,
         snake=snake_name,
     )
@@ -86,22 +119,24 @@ def make_repository(module: str, name: str) -> Path:
         typer.secho(f"Already exists: {path}", fg=typer.colors.YELLOW)
         return path
     _append_export(
-        root / "repositories" / "__init__.py",
+        directory / "__init__.py",
         f"{class_name}Repository",
-        f"from modules.{module}.repositories.{snake_name}_repository import "
+        f"from {package}.{snake_name}_repository import "
         f"{class_name}Repository, get_{snake_name}_repository",
     )
     return path
 
 
-def make_service(module: str, name: str) -> Path:
-    root = _ensure_module(module)
+def make_service(module: str | None, name: str) -> Path:
+    directory, package = _package_root(module, "services")
+    repos_package = f"modules.{module}.repositories" if module else "app.repositories"
+    _ensure_package_dir(directory)
     snake_name = snake(name)
     class_name = pascal(name)
-    path = root / "services" / f"{snake_name}_service.py"
+    path = directory / f"{snake_name}_service.py"
     content = stubs_engine.render(
         "service.py.stub",
-        module=module,
+        repos_package=repos_package,
         class_name=class_name,
         snake=snake_name,
     )
@@ -109,55 +144,55 @@ def make_service(module: str, name: str) -> Path:
         typer.secho(f"Already exists: {path}", fg=typer.colors.YELLOW)
         return path
     _append_export(
-        root / "services" / "__init__.py",
+        directory / "__init__.py",
         f"{class_name}Service",
-        f"from modules.{module}.services.{snake_name}_service import "
+        f"from {package}.{snake_name}_service import "
         f"{class_name}Service, get_{snake_name}_service",
     )
     return path
 
 
-def make_schema(module: str, name: str) -> Path:
-    root = _ensure_module(module)
+def make_schema(module: str | None, name: str) -> Path:
+    directory, package = _package_root(module, "schemas")
+    _ensure_package_dir(directory)
     snake_name = snake(name)
     class_name = pascal(name)
-    path = root / "schemas" / f"{snake_name}.py"
+    path = directory / f"{snake_name}.py"
     content = stubs_engine.render("schema.py.stub", class_name=class_name)
     if not stubs_engine.write(path, content):
         typer.secho(f"Already exists: {path}", fg=typer.colors.YELLOW)
         return path
     _append_export(
-        root / "schemas" / "__init__.py",
+        directory / "__init__.py",
         f"{class_name}Read",
-        f"from modules.{module}.schemas.{snake_name} import {class_name}Read, {class_name}Create",
+        f"from {package}.{snake_name} import {class_name}Read, {class_name}Create",
     )
     return path
 
 
-def make_policy(module: str, name: str) -> Path:
-    root = _ensure_module(module)
+def make_policy(module: str | None, name: str) -> Path:
+    directory, _package = _package_root(module, "policies")
+    _ensure_package_dir(directory)
     snake_name = snake(name)
-    path = root / "policies" / f"{snake_name}.py"
+    path = directory / f"{snake_name}.py"
     stubs_engine.write(path, stubs_engine.render("policy.py.stub", class_name=pascal(name)))
     return path
 
 
-def make_event(module: str, name: str) -> Path:
-    root = _ensure_module(module)
+def make_event(module: str | None, name: str) -> Path:
+    directory, _package = _package_root(module, "events")
+    _ensure_package_dir(directory)
     snake_name = snake(name)
-    path = root / "events" / f"{snake_name}.py"
+    path = directory / f"{snake_name}.py"
     stubs_engine.write(path, stubs_engine.render("event.py.stub", class_name=pascal(name)))
     return path
 
 
-def make_enum(module: str, name: str) -> Path:
-    root = _ensure_module(module)
+def make_enum(module: str | None, name: str) -> Path:
+    directory, _package = _package_root(module, "enums")
+    _ensure_package_dir(directory)
     snake_name = snake(name)
-    path = root / "enums" / f"{snake_name}.py"
-    (root / "enums").mkdir(exist_ok=True)
-    init = root / "enums" / "__init__.py"
-    if not init.exists():
-        stubs_engine.write(init, stubs_engine.render("empty_init.py.stub"))
+    path = directory / f"{snake_name}.py"
     stubs_engine.write(path, stubs_engine.render("enum.py.stub", class_name=pascal(name)))
     return path
 
@@ -193,14 +228,11 @@ def make_provider(name: str) -> Path:
     return path
 
 
-def make_job(module: str, name: str) -> Path:
-    root = _ensure_module(module)
+def make_job(module: str | None, name: str) -> Path:
+    directory, _package = _package_root(module, "jobs")
+    _ensure_package_dir(directory)
     snake_name = snake(name)
-    path = root / "jobs" / f"{snake_name}.py"
-    (root / "jobs").mkdir(exist_ok=True)
-    init = root / "jobs" / "__init__.py"
-    if not init.exists():
-        stubs_engine.write(init, stubs_engine.render("empty_init.py.stub"))
+    path = directory / f"{snake_name}.py"
     stubs_engine.write(
         path,
         stubs_engine.render("job.py.stub", class_name=pascal(name), snake=snake_name),
@@ -208,14 +240,11 @@ def make_job(module: str, name: str) -> Path:
     return path
 
 
-def make_listener(module: str, name: str) -> Path:
-    root = _ensure_module(module)
+def make_listener(module: str | None, name: str) -> Path:
+    directory, _package = _package_root(module, "listeners")
+    _ensure_package_dir(directory)
     snake_name = snake(name)
-    path = root / "listeners" / f"{snake_name}.py"
-    (root / "listeners").mkdir(exist_ok=True)
-    init = root / "listeners" / "__init__.py"
-    if not init.exists():
-        stubs_engine.write(init, stubs_engine.render("empty_init.py.stub"))
+    path = directory / f"{snake_name}.py"
     stubs_engine.write(
         path,
         stubs_engine.render("listener.py.stub", class_name=pascal(name), snake=snake_name),
@@ -223,14 +252,11 @@ def make_listener(module: str, name: str) -> Path:
     return path
 
 
-def make_factory(module: str, name: str) -> Path:
-    root = _ensure_module(module)
+def make_factory(module: str | None, name: str) -> Path:
+    directory, _package = _package_root(module, "factories")
+    _ensure_package_dir(directory)
     snake_name = snake(name)
-    path = root / "factories" / f"{snake_name}.py"
-    (root / "factories").mkdir(exist_ok=True)
-    init = root / "factories" / "__init__.py"
-    if not init.exists():
-        stubs_engine.write(init, stubs_engine.render("empty_init.py.stub"))
+    path = directory / f"{snake_name}.py"
     stubs_engine.write(
         path,
         stubs_engine.render("factory.py.stub", class_name=pascal(name), snake=snake_name),
@@ -238,10 +264,12 @@ def make_factory(module: str, name: str) -> Path:
     return path
 
 
-def make_seeder(name: str) -> Path:
+def make_seeder(name: str, module: str | None = None) -> Path:
+    directory, _package = _package_root(module, "seeders")
+    _ensure_package_dir(directory)
     snake_name = snake(name)
     class_name = pascal(name)
-    path = DATABASE_DIR / "seeders" / f"{snake_name}_seeder.py"
+    path = directory / f"{snake_name}_seeder.py"
     stubs_engine.write(
         path,
         stubs_engine.render("seeder.py.stub", class_name=class_name, snake=snake_name),
