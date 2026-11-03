@@ -1,5 +1,12 @@
-# Seeder stub: {{ class_name }}
+# Seeder: {{ class_name }}
+# Run: console seed [module] [{{ class_name }}]
 
 
 async def run() -> None:
-    raise NotImplementedError("Implement seeder logic")
+    from database.connection import _ensure
+
+    factory = _ensure()
+    async with factory() as db:
+        # TODO: insert rows via repositories / models
+        _ = db
+        raise NotImplementedError("Implement seeder logic for {{ class_name }}")

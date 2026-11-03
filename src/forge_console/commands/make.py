@@ -6,26 +6,51 @@ from rich.console import Console
 from forge_console import alembic_runner
 from forge_console.generators import artifact
 from forge_console.naming import module_name
-from forge_console.prompts import ask
+from forge_console.prompts import ask, ask_module, is_known_module
 
 rich = Console()
 
 
 def _module_and_name(
-    module: str | None,
-    name: str | None,
+    arg1: str | None,
+    arg2: str | None,
     *,
     name_prompt: str,
-) -> tuple[str, str]:
-    module = module_name(ask("Module name", module))
-    name = ask(name_prompt, name)
-    return module, name
+) -> tuple[str | None, str]:
+    """Auto-detect module vs artifact name.
+
+    - make:X users User  → module=users, name=User
+    - make:X User        → module=None (root), name=User  (if User is not a module)
+    - make:X users       → module=users, prompt name
+    - make:X             → prompt module (Enter=root), then name
+    """
+    if arg1 and arg2:
+        if not is_known_module(arg1):
+            typer.secho(
+                f"Unknown module: {arg1}. "
+                f"Use `console make:… {arg2}` for shared root, "
+                f"or `console make:… <module> {arg2}`.",
+                fg=typer.colors.RED,
+                err=True,
+            )
+            raise typer.Exit(code=1)
+        return module_name(arg1), arg2.strip()
+
+    if arg1 and not arg2:
+        if is_known_module(arg1):
+            return module_name(arg1), ask(name_prompt, None)
+        return None, arg1.strip()
+
+    selected = ask_module(None, allow_root=True)
+    return selected, ask(name_prompt, None)
 
 
 def register(cli: typer.Typer) -> None:
     @cli.command("make:controller")
     def make_controller_cmd(
-        module: str | None = typer.Argument(None),
+        module: str | None = typer.Argument(
+            None, help="Module name, or artifact name for shared root"
+        ),
         name: str | None = typer.Argument(None),
     ) -> None:
         module, name = _module_and_name(module, name, name_prompt="Controller name")
@@ -33,7 +58,9 @@ def register(cli: typer.Typer) -> None:
 
     @cli.command("make:model")
     def make_model_cmd(
-        module: str | None = typer.Argument(None),
+        module: str | None = typer.Argument(
+            None, help="Module name, or model name for app/models"
+        ),
         name: str | None = typer.Argument(None),
     ) -> None:
         module, name = _module_and_name(module, name, name_prompt="Model name")
@@ -132,9 +159,17 @@ def register(cli: typer.Typer) -> None:
         rich.print(f"[green]Created[/green] {artifact.make_factory(module, name)}")
 
     @cli.command("make:seeder")
-    def make_seeder_cmd(name: str | None = typer.Argument(None)) -> None:
-        name = ask("Seeder name", name)
-        rich.print(f"[green]Created[/green] {artifact.make_seeder(name)}")
+    def make_seeder_cmd(
+        module: str | None = typer.Argument(
+            None, help="Module name, or seeder name for database/seeders"
+        ),
+        name: str | None = typer.Argument(None),
+    ) -> None:
+        """Create seeder; auto-detects module vs shared root from args."""
+        selected, seeder_name = _module_and_name(module, name, name_prompt="Seeder name")
+        rich.print(
+            f"[green]Created[/green] {artifact.make_seeder(seeder_name, module=selected)}"
+        )
 
     @cli.command("make:migration")
     def make_migration_cmd(

@@ -1,1 +1,8 @@
-# Domain events for {{ class_name }}.
+from dataclasses import dataclass
+
+from forge_runtime import Event
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class {{ class_name }}(Event):
+    """Domain event: {{ class_name }}."""

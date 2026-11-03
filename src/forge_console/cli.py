@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import typer
 
-from forge_console.commands import help_cmd, make, migrate, modules, routes
+from forge_console.commands import help_cmd, maintenance, make, migrate, modules, routes, seed
 
 
 def create_cli(
@@ -32,7 +32,7 @@ def create_cli(
         """Show help for all commands or a topic."""
         if topic is None:
             help_cmd.print_all(title=help_text.rstrip("."))
-        elif topic in {"module", "make", "migrate", "route", "general"}:
+        elif topic in {"module", "make", "migrate", "route", "seed", "general"}:
             help_cmd.print_group(topic)
         else:
             help_cmd.print_command(topic)
@@ -40,7 +40,9 @@ def create_cli(
     modules.register(cli, mount_hint=mount_hint)
     make.register(cli)
     migrate.register(cli)
+    seed.register(cli)
     routes.register(cli, asgi_app=asgi_app)
+    maintenance.register(cli)
     return cli
 
 

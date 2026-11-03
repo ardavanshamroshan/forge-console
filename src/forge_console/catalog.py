@@ -8,6 +8,20 @@ COMMANDS: dict[str, dict] = {
         "args": [("TOPIC", "Command or group (module, make, migrate, route, or module:make)")],
         "examples": ["console help", "console help module", "console help module:make"],
     },
+    "down": {
+        "group": "general",
+        "summary": "Enable maintenance mode (HTTP 503 on next request)",
+        "usage": "console down",
+        "args": [],
+        "examples": ["console down"],
+    },
+    "up": {
+        "group": "general",
+        "summary": "Disable maintenance mode (normal responses on next request)",
+        "usage": "console up",
+        "args": [],
+        "examples": ["console up"],
+    },
     "route:list": {
         "group": "route",
         "summary": "List registered FastAPI routes",
@@ -157,7 +171,7 @@ COMMANDS: dict[str, dict] = {
     },
     "make:listener": {
         "group": "make",
-        "summary": "Create a listener stub (event bus not wired yet)",
+        "summary": "Create a listener; register via listeners.register(bus)",
         "usage": "console make:listener [MODULE] [NAME]",
         "args": [("MODULE", "Module name"), ("NAME", "Listener name")],
         "examples": ["console make:listener courses OnCourseCreated"],
@@ -171,10 +185,34 @@ COMMANDS: dict[str, dict] = {
     },
     "make:seeder": {
         "group": "make",
-        "summary": "Create a database seeder stub",
-        "usage": "console make:seeder [NAME]",
-        "args": [("NAME", "Seeder name")],
-        "examples": ["console make:seeder DemoUsers"],
+        "summary": "Create seeder; auto-detect module vs shared root",
+        "usage": "console make:seeder [MODULE] [NAME] | console make:seeder [NAME]",
+        "args": [
+            ("MODULE", "Existing module name (optional)"),
+            ("NAME", "Seeder name (or sole arg → shared database/seeders)"),
+        ],
+        "examples": [
+            "console make:seeder",
+            "console make:seeder User",
+            "console make:seeder users DemoUsers",
+        ],
+    },
+    "seed": {
+        "group": "seed",
+        "summary": "Run shared + module seeders (or filter by module/name)",
+        "usage": "console seed [MODULE] [NAME]",
+        "args": [
+            ("MODULE", "Optional module name"),
+            ("NAME", "Optional seeder name filter"),
+        ],
+        "examples": ["console seed", "console seed users", "console seed users DemoUsers"],
+    },
+    "seed:module": {
+        "group": "seed",
+        "summary": "Run seeders for one module",
+        "usage": "console seed:module [MODULE] [NAME]",
+        "args": [("MODULE", "Module name"), ("NAME", "Optional seeder name")],
+        "examples": ["console seed:module users"],
     },
     "make:migration": {
         "group": "make",
@@ -218,5 +256,6 @@ GROUPS = {
     "module": "Modules",
     "make": "Generators",
     "migrate": "Database",
+    "seed": "Seeders",
     "route": "Routes",
 }

@@ -20,6 +20,7 @@ Boot / providers / lifespan stay in **forge-runtime**. This package is CLI only.
 | Group | Commands |
 |-------|----------|
 | `help` | `help [TOPIC]` |
+| `down` / `up` | maintenance flag → HTTP 503 / normal (per-request check) |
 | `module:*` | `list` `show` `make` `enable` `deactivate` `delete` `status` |
 | `make:*` | controller, model, repository, service, schema, policy, event, enum, exception, helper, middleware, provider, job, listener, factory, seeder, migration |
 | `migrate:*` | `migrate` `migrate:fresh` `migrate:rollback` `migrate:status` |
@@ -65,11 +66,15 @@ console = "app.console:main"
 
 ```bash
 uv run console help
+uv run console down          # maintenance on → next request 503
+uv run console up            # maintenance off
 uv run console module:make courses
 uv run console make:model courses Course
 uv run console migrate
 uv run console route:list
 ```
+
+`down` / `up` toggle `storage/framework/maintenance`. Apps check the flag **per request** in `public/index.py` middleware — no reload required.
 
 ### `create_cli` knobs
 

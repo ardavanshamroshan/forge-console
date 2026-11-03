@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from modules.{{ module }}.repositories import {{ class_name }}Repository, get_{{ snake }}_repository
+from {{ repos_package }} import {{ class_name }}Repository, get_{{ snake }}_repository
 
 
 class {{ class_name }}Service:
