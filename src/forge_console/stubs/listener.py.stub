@@ -1,16 +1,13 @@
-"""Listener: {{ class_name }}.
+from __future__ import annotations
 
-Wire in modules…/app/listeners/__init__.py (create that file if missing):
-
-    from app.events.domain.some_event import SomeEvent
-    from modules…app.listeners.{{ snake }}_listener import {{ class_name }}
-
-    def register(bus: EventBus) -> None:
-        listener = {{ class_name }}()
-        bus.listen(SomeEvent, listener.handle)
-"""
+from forge_runtime.events import EventBus
 
 
 class {{ class_name }}:
     async def handle(self, event) -> None:  # noqa: ANN001
         raise NotImplementedError("Implement listener for {{ class_name }}")
+
+
+def register(bus: EventBus) -> None:
+    # bus.listen(YourEvent, {{ class_name }}().handle)
+    raise NotImplementedError("Wire {{ class_name }} with bus.listen(...)")
