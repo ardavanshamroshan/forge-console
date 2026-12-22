@@ -1,19 +1,28 @@
-# forge-console
+<div align="center">
+  <img src="https://raw.githubusercontent.com/ardavanshamroshan/forge-console/main/.github/readme/banner.png" alt="Forge Console" width="100%">
+</div>
 
-Shared Typer console for modular FastAPI apps on [forge-runtime](https://github.com/ardavanshamroshan/forge-runtime).
+<p align="center"><a href="#generate-a-module">Generate a module</a> · <a href="#commands">Commands</a> · <a href="#install">Install</a> · <a href="#develop">Develop</a></p>
 
-Scaffolded by [forge-kit](https://github.com/ardavanshamroshan/forge-kit). Product apps keep a **thin** `app/console` entry; commands and stubs live here.
+# Forge Console
+
+Create a module, inspect routes and run migrations from the same Typer CLI. A [Forge Kit](https://github.com/ardavanshamroshan/forge-kit) project supplies the `app.console` entry point. This package owns the [commands](src/forge_console/commands/) and [templates](src/forge_console/stubs/).
 
 ## Generate a module
 
-In a fresh [Forge Kit application](https://github.com/ardavanshamroshan/forge-kit#create-a-project), run these commands from the app root.
+In a fresh [Forge Kit application](https://github.com/ardavanshamroshan/forge-kit#create-a-project), run the commands from the app root. If the first list already includes `courses`, choose a new name before generating the module.
 
 ```bash
+uv run python -m app.console module:list
 uv run python -m app.console module:make courses
 uv run python -m app.console module:list
 ```
 
-Look for an enabled `courses` entry. Open `modules/courses/routes/` to define endpoints, `modules/courses/app/` for application code and `modules/courses/database/` for migrations and seeds.
+Compare the two lists. The second should include an enabled `courses` entry. Open `modules/courses/routes/` to define endpoints, `modules/courses/app/` for application code and `modules/courses/database/` for migrations and seeds.
+
+### Where does the generated code come from?
+
+Follow the [CLI entry point](src/forge_console/cli.py) to the [generators](src/forge_console/generators/) and compare the files with the templates. A change to the shared generator affects future modules. To customize only this application, edit the generated files inside the app.
 
 ## Layering
 
