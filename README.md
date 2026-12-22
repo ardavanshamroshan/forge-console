@@ -4,6 +4,17 @@ Shared Typer console for modular FastAPI apps on [forge-runtime](https://github.
 
 Scaffolded by [forge-kit](https://github.com/ardavanshamroshan/forge-kit). Product apps keep a **thin** `app/console` entry; commands and stubs live here.
 
+## Generate a module
+
+In a fresh [Forge Kit application](https://github.com/ardavanshamroshan/forge-kit#create-a-project), run these commands from the app root.
+
+```bash
+uv run python -m app.console module:make courses
+uv run python -m app.console module:list
+```
+
+Look for an enabled `courses` entry. Open `modules/courses/routes/` to define endpoints, `modules/courses/app/` for application code and `modules/courses/database/` for migrations and seeds.
+
 ## Layering
 
 ```text
