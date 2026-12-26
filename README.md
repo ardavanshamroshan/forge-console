@@ -2,11 +2,13 @@
   <img src="https://raw.githubusercontent.com/ardavanshamroshan/forge-console/main/.github/readme/banner.png" alt="Forge Console" width="100%">
 </div>
 
-<p align="center"><a href="#generate-a-module">Generate a module</a> · <a href="#commands">Commands</a> · <a href="#install">Install</a> · <a href="#develop">Develop</a></p>
+<p align="center"><a href="#generate-a-module">Generate a module</a> · <a href="#commands">Commands</a> · <a href="#install">Install</a> · <a href="#develop">Develop</a> · <a href="README.fa.md" lang="fa" dir="rtl">معرفی فارسی</a></p>
 
 # Forge Console
 
-Create a module, inspect routes and run migrations from the same Typer CLI. A [Forge Kit](https://github.com/ardavanshamroshan/forge-kit) project supplies the `app.console` entry point. This package owns the [commands](src/forge_console/commands/) and [templates](src/forge_console/stubs/).
+I built Forge Console in Python with Typer, inspired by Laravel Artisan. I wanted a new module to start in the right place every time. The CLI generates files from shared templates, lists routes and manages migrations. Changing a template affects future modules while existing files stay in the application.
+
+A [Forge Kit](https://github.com/ardavanshamroshan/forge-kit) project supplies the `app.console` entry point. This package owns the [commands](src/forge_console/commands/) and [templates](src/forge_console/stubs/).
 
 ## Generate a module
 
